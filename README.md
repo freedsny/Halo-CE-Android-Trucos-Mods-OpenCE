@@ -99,7 +99,7 @@ Todo está dentro de **TRUCOS** (pausa > AJUSTES > TRUCOS):
 
 | Pantalla | Qué tiene |
 |---|---|
-| **GRAFICOS** | Preset (original, mejorados, máximos), bordes suaves, texturas nítidas, sombras, luz por píxel, detalle de modelos, HDR, brillo, aclarar sombras, color y nitidez |
+| **GRAFICOS** | Modo fresco (que no se caliente), preset (original, mejorados, máximos), bordes suaves, texturas nítidas, sombras, luz por píxel, detalle de modelos, HDR, brillo, aclarar sombras, color y nitidez |
 | **TRUCOS** | Munición infinita, sin recargar, súper salto, modo dios, matar de un golpe, medusa, jetpack, poseer al chocar, sentir el daño de otros |
 | **ARMAS, LINTERNA Y MAS** | Todas las armas, todos los vehículos, un arma, un vehículo, todos los powerups, sobrescudo infinito, camuflaje, luz infinita, linterna amplia, teletransporte |
 | **MAS TRUCOS** | Forzar punto de control, sin daño por caída, no caer del vehículo, traer armas de otras misiones, escoger armas al empezar, tercera persona (hombro y distancia) |
@@ -240,10 +240,11 @@ El rombo rojo del borde del radar **apunta hacia tu objetivo**: el mismo lugar q
 Para tener el **radar original del juego, tal cual**: RADAR REDONDO OFF, RADAR CON BARRIDO OFF y, en HUD: ESTILO, HUD MODERNO OFF (viene en ON).
 
 ### Gráficos
-En **TRUCOS > GRAFICOS**, para que el juego se vea más moderno sin cambiar su estilo. Lo más fácil: **PRESET: MEJORADOS**, que pone todo de una vez.
+En **TRUCOS > GRAFICOS**, para que el juego se vea más moderno sin cambiar su estilo. Lo más fácil: **MODO FRESCO: NO** y **PRESET: MEJORADOS**, que pone todo de una vez.
 
 | Opción | Valores | Qué hace |
 |---|---|---|
+| **MODO FRESCO** | Sí / No | Viene en **Sí**: el juego liviano para que el teléfono no se caliente, y las opciones de abajo no cuentan (ver [Que vaya fluido y no se caliente](#que-vaya-fluido-y-no-se-caliente)). En **No** valen las de abajo |
 | **PRESET** | Personal, original, mejorados, máximos | Al elegir uno, cambia de una vez todas las opciones de abajo. **Mejorados** es lo recomendado; **máximos** puede bajar la fluidez; **original** deja el juego como en el Xbox. Personal no toca nada |
 | **BORDES SUAVES** | No, FXAA, MSAA 2X, MSAA 4X | Quita los bordes dentados. FXAA es liviano; MSAA es más nítido y gasta más |
 | **TEXTURAS NITIDAS** | No, 2X a 16X | Suelos y paredes nítidos de lejos |
@@ -278,7 +279,16 @@ En **TRUCOS > AJUSTES**:
 Si el juego se ve muy oscuro: **HDR ON**, y sube la **EXPOSICION** a 1.5 o 2.0.
 
 ### Que vaya fluido y no se caliente
-En **AJUSTES > tu perfil > VIDEO** (o pausa > AJUSTES > VIDEO):
+**MODO FRESCO** (TRUCOS > GRAFICOS, la primera opción) viene en **SÍ**. Pone todo lo de abajo de una vez, sin tocar tus ajustes:
+- la pantalla a **60 Hz** (antes la app pedía la más alta, 120 Hz en muchos teléfonos);
+- el juego a sus **30 cuadros** originales, con V-Sync;
+- **la mitad de la resolución** como máximo (escala 50%; ORIGINAL, que ya es más baja, se queda);
+- **sin** HDR, bordes suaves, texturas nítidas, luz por píxel ni brillo de los escudos;
+- sombras en 128 y modelos como en el Xbox.
+
+En **NO** vuelve lo que tengas en GRAFICOS y en VIDEO, que no se borra.
+
+Sin MODO FRESCO, en **AJUSTES > tu perfil > VIDEO** (o pausa > AJUSTES > VIDEO):
 
 | Opción | Recomendado | Por qué |
 |---|---|---|

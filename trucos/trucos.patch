@@ -1,3 +1,126 @@
+--- a/port/android/app/src/main/java/com/halo/decomp/HaloActivity.java
++++ b/port/android/app/src/main/java/com/halo/decomp/HaloActivity.java
+@@ -15,9 +15,13 @@
+ import android.view.WindowManager;
+ import android.widget.Toast;
+ 
++import java.io.BufferedReader;
+ import java.io.ByteArrayOutputStream;
++import java.io.File;
++import java.io.FileInputStream;
+ import java.io.IOException;
+ import java.io.InputStream;
++import java.io.InputStreamReader;
+ import java.io.OutputStream;
+ import java.nio.charset.StandardCharsets;
+ 
+@@ -186,7 +190,7 @@
+                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+         }
+         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+-        preferHighestRefreshRate();
++        preferRefreshRate();
+         trackGestureInsets();
+         acquireMulticastLock();
+         // a new version looked for while the game starts
+@@ -302,6 +306,8 @@
+     @Override
+     protected void onResume() {
+         super.onResume();
++        // (MODO FRESCO may have changed in the game's menu)
++        preferRefreshRate();
+         if (touchControls != null && getWindow().getDecorView().hasWindowFocus())
+             touchControls.startDeviceInput();
+     }
+@@ -322,6 +328,8 @@
+                 touchControls.stopDeviceInput();
+         }
+         super.onWindowFocusChanged(hasFocus);
++        if (hasFocus)
++            preferRefreshRate();
+     }
+ 
+     @Override
+@@ -402,22 +410,73 @@
+     /**
+      * The game draws a frame at every display refresh, between its 30 Hz
+      * ticks (port/linux/game/render_interpolation.c); Android otherwise
+-     * often keeps an app at 60 Hz on a faster display.
++     * often keeps an app at 60 Hz on a faster display. With display.cool_mode
++     * (MODO FRESCO, on unless config.toml says false: port_config.c's
++     * config_cool_value) the fastest mode at 60 Hz or less, the slowest if
++     * none is: a 120 Hz screen heats the phone for frames the game, at its
++     * own 30 a second, does not draw.
+      */
+-    private void preferHighestRefreshRate() {
++    private void preferRefreshRate() {
+         Display display = getWindowManager().getDefaultDisplay();
+         Display.Mode current = display.getMode();
+-        Display.Mode best = current;
++        boolean cool = coolMode();
++        Display.Mode best = null;
+ 
+         for (Display.Mode mode : display.getSupportedModes()) {
+-            if (mode.getPhysicalWidth() == current.getPhysicalWidth() &&
+-                mode.getPhysicalHeight() == current.getPhysicalHeight() &&
+-                mode.getRefreshRate() > best.getRefreshRate()) {
++            if (mode.getPhysicalWidth() != current.getPhysicalWidth() ||
++                mode.getPhysicalHeight() != current.getPhysicalHeight()) {
++                continue;
++            }
++            float rate = mode.getRefreshRate();
++
++            if (best == null) {
+                 best = mode;
++            } else if (!cool) {
++                if (rate > best.getRefreshRate())
++                    best = mode;
++            } else {
++                float bestRate = best.getRefreshRate();
++                boolean fits = rate <= 61.0f, bestFits = bestRate <= 61.0f;
++
++                if (fits ? !bestFits || rate > bestRate : !bestFits && rate < bestRate)
++                    best = mode;
+             }
+         }
++        if (best == null)
++            best = current;
+         WindowManager.LayoutParams attributes = getWindow().getAttributes();
++        if (attributes.preferredDisplayModeId == best.getModeId())
++            return;
+         attributes.preferredDisplayModeId = best.getModeId();
+         getWindow().setAttributes(attributes);
+     }
++
++    /** display.cool_mode in config.toml's [display]: on unless it is false */
++    private boolean coolMode() {
++        File config = Updater.configFile(this);
++
++        if (config == null)
++            return true;
++        try (BufferedReader reader = new BufferedReader(
++                new InputStreamReader(new FileInputStream(config), StandardCharsets.UTF_8))) {
++            String section = "";
++            String line;
++
++            while ((line = reader.readLine()) != null) {
++                String trimmed = line.trim();
++
++                if (trimmed.startsWith("[") && trimmed.contains("]")) {
++                    section = trimmed.substring(1, trimmed.indexOf(']')).trim();
++                } else if (section.equals("display") && trimmed.startsWith("cool_mode")) {
++                    String rest = trimmed.substring("cool_mode".length()).trim();
++
++                    if (rest.startsWith("="))
++                        return !rest.substring(1).trim().startsWith("false");
++                }
++            }
++        } catch (IOException | RuntimeException e) {
++            // no file yet: the setting at its default
++        }
++        return true;
++    }
+ }
 --- a/source/game/cheats.c
 +++ b/source/game/cheats.c
 @@ -54,19 +54,25 @@
@@ -585,7 +708,24 @@
  }
 --- a/port/linux/src/port_config.c
 +++ b/port/linux/src/port_config.c
-@@ -582,6 +582,234 @@
+@@ -125,6 +125,16 @@
+ 	{ "display.screen_width", _config_integer, "0", "HALO_SCREEN_WIDTH", _environment_value, _platform_android,
+ 		"Columns of the 480-line picture: 0 for the display's shape, 640 for the\n"
+ 		"Xbox's 4:3." },
++#ifdef HALO_ANDROID
++	/* (MODO FRESCO, TRUCOS > AJUSTES: config_cool_value) */
++	{ "display.cool_mode", _config_boolean, "true", "HALO_COOL_MODE", _environment_value, _platform_android,
++		"Keep the phone cool (on by default): the screen at 60 Hz and the game at\n"
++		"its own 30 frames a second, with V-Sync, drawn at half the screen's\n"
++		"resolution at most, without HDR, anti-aliasing, texture filtering,\n"
++		"per-pixel lighting or the shield glow, whatever those settings say\n"
++		"(they keep their values, for when this is false). Changes at once;\n"
++		"the screen's rate when the game is next opened." },
++#endif
+ 	{ "display.vsync", _config_boolean, "true", "HALO_NO_VSYNC", _environment_set_is_false, _platform_all,
+ 		"Wait for the display between frames; false draws as fast as possible." },
+ 	{ "display.max_fps", _config_integer, "0", "HALO_MAX_FPS", _environment_value, _platform_all,
+@@ -582,6 +592,234 @@
  		"profile starts at The Pillar of Autumn and opens each level as the one\n"
  		"before it is finished, as on the Xbox. Profiles already made keep their\n"
  		"progress; the console's profile_reset_campaign starts one over." },
@@ -820,6 +960,125 @@
  
  	{ "game.downloaded_maps", _config_string, "\"\"", "HALO_DOWNLOADED_MAPS", _environment_value, _platform_all,
  		"Maps played as downloaded ones, besides those map sharing downloaded:\n"
+@@ -2536,7 +2774,8 @@
+ 	pthread_mutex_unlock(&config_lock);
+ }
+ 
+-static const struct config_value *config_value(const char *name, enum config_type type)
++/* the setting's own value, as config.toml and the menus have it */
++static const struct config_value *config_own_value(const char *name, enum config_type type)
+ {
+ 	static const struct config_value none = { 0, 0, 0.0, "" };
+ 	long index;
+@@ -2551,6 +2790,99 @@
+ 	return &config_values[index];
+ }
+ 
++#ifdef HALO_ANDROID
++/* display.cool_mode, MODO FRESCO: while it is on, the video settings that
++heat a phone are read as no more than a light game needs, whatever they are
++set to. Their own values stay in config.toml and in the menus (config_text,
++config_own_value's), for when it is off. The Android app holds the screen to
++60 Hz for it (HaloActivity.preferRefreshRate) */
++static const struct config_value *config_cool_value(const char *name, enum config_type type,
++	const struct config_value *value)
++{
++	static const struct config_value off = { 0, 0, 0.0, (char *)"off" };
++	static const struct config_value on = { 1, 0, 0.0, (char *)"" };
++	static const struct config_value stock = { 0, 0, 0.0, (char *)"stock" };
++	static const struct config_value half = { 0, 0, 0.0, (char *)"50%" };
++	static const struct config_value glow = { 0, 0, 0.0, (char *)"default" };
++	/* (each forced false: the 30 frames a second of the game's own ticks,
++	HDR's floating-point frames, and the lights added to the Xbox's) */
++	static const char *const forced_off[] =
++	{
++		"display.interpolation", "display.hdr", "display.hdr_output", "display.per_pixel_lighting",
++		"display.shield_glow",
++	};
++	/* (each no more than this) */
++	static const struct
++	{
++		const char *name;
++		struct config_value most;
++	} limits[] =
++	{
++		{ "display.shadow_resolution", { 0, 128, 0.0, (char *)"" } },
++		{ "display.anisotropic_filtering", { 0, 0, 0.0, (char *)"" } },
++	};
++	size_t each;
++
++	if (strncmp(name, "display.", 8) || !strcmp(name, "display.cool_mode") ||
++		!config_own_value("display.cool_mode", _config_boolean)->boolean)
++	{
++		return value;
++	}
++	switch (type)
++	{
++	case _config_boolean:
++		if (!strcmp(name, "display.vsync"))
++			return &on;
++		for (each = 0; each < sizeof(forced_off) / sizeof(forced_off[0]); each++)
++		{
++			if (!strcmp(name, forced_off[each]))
++				return &off;
++		}
++		break;
++	case _config_integer:
++		for (each = 0; each < sizeof(limits) / sizeof(limits[0]); each++)
++		{
++			if (!strcmp(name, limits[each].name))
++			{
++				if (value->integer < 0 || value->integer > limits[each].most.integer)
++					return &limits[each].most;
++				break;
++			}
++		}
++		break;
++	case _config_string:
++		/* (the phone's "original" 480 lines, "50%" or "25%" kept; "native"
++		and "75%" draw half the screen's lines each way) */
++		if (!strcmp(name, "display.resolution_scaling"))
++		{
++			const char *setting = value->string ? value->string : "";
++
++			return !strcmp(setting, "native") || !strcmp(setting, "75%") ? &half : value;
++		}
++		if (!strcmp(name, "display.anti_aliasing"))
++			return value->string && !strcmp(value->string, "off") ? value : &off;
++		/* (the levels of detail as the Xbox chose them) */
++		if (!strcmp(name, "display.model_detail"))
++			return value->string && !strcmp(value->string, "stock") ? value : &stock;
++		if (!strcmp(name, "display.shield_glow_intensity"))
++			return value->string && !strcmp(value->string, "default") ? value : &glow;
++		break;
++	default:
++		break;
++	}
++	return value;
++}
++#endif
++
++static const struct config_value *config_value(const char *name, enum config_type type)
++{
++#ifdef HALO_ANDROID
++	return config_cool_value(name, type, config_own_value(name, type));
++#else
++	return config_own_value(name, type);
++#endif
++}
++
+ /* ---------- writing a setting */
+ 
+ /* the line's key, if it is "key = ..." (after spaces), in key */
+@@ -2741,7 +3073,7 @@
+ 
+ 	if (index < 0)
+ 		return 0;
+-	value = config_value(name, config_settings[index].type);
++	value = config_own_value(name, config_settings[index].type);
+ 	switch (config_settings[index].type)
+ 	{
+ 	case _config_boolean:
 --- /dev/null
 +++ b/port/linux/src/port_tag_packs.c
 @@ -0,0 +1,461 @@
@@ -1381,7 +1640,7 @@
  /* the PC version's pause menu's row pitch (30 apart). The pause box's frames
 --- a/tools/port_settings.py
 +++ b/tools/port_settings.py
-@@ -560,6 +560,286 @@
+@@ -560,6 +560,290 @@
      ],
  }
  
@@ -1422,7 +1681,7 @@
 +    "spacing": 24, "help_top": 366, "help_height": 48, "rows": [],
 +    "categories": [
 +        ("GRAFICOS:", "network_setup/cheats_graficos",
-+         "Que el juego se vea mejor: bordes suaves, texturas\\nnitidas, sombras, brillo y color."),
++         "Modo fresco (que no se caliente), bordes suaves,\\ntexturas, sombras, brillo y color."),
 +        ("TRUCOS:", "network_setup/cheats_toggles",
 +         "Municion infinita, modo dios, super salto y mas.\\nSolo en partidas que no son en red."),
 +        ("ARMAS, LINTERNA Y MAS:", "network_setup/cheats_items",
@@ -1455,6 +1714,10 @@
 +    "screen": "cheats_graficos_screen", "header": ("header_trucos", f"{PE}/network_setup/cheats/header_trucos"),
 +    "spacing": 24, "help_top": 366, "help_height": 48,
 +    "rows": [
++        # (port_config.c's config_cool_value and HaloActivity.preferRefreshRate:
++        # over the rows below while it is on)
++        ("MODO FRESCO:", "display.cool_mode", [("SI", "true"), ("NO", "false")],
++         "No calienta el telefono: 60 Hz, 30 cuadros, menos\\nresolucion y sin efectos. NO: lo de abajo y VIDEO.", "android"),
 +        ("PRESET:", "graficos.preset",
 +         [("PERSONAL", "personal"), ("ORIGINAL", "original"), ("MEJORADOS", "mejorados"), ("MAXIMOS", "maximos")],
 +         "Elige uno y pon todo de una vez. Mejorados: lo\\nrecomendado. Maximos: puede bajar la fluidez.", None),
@@ -1634,7 +1897,7 @@
 +         [("INGLES", ""), ("ESPANOL", "es"), ("FRANCES", "fr"), ("ALEMAN", "de"), ("ITALIANO", "it"), ("JAPONES", "ja")],
 +         "Idioma de los textos del juego. Cambia al reiniciar.\\nDepende de tu copia: una europea trae es e it.", None),
 +        ("HDR (MAS BRILLO):", "display.hdr", ON_OFF,
-+         "Necesario para la exposicion. Si el juego se ve\\noscuro, activalo. Puede bajar la fluidez.", None),
++         "Necesario para la exposicion. Si el juego se ve\\noscuro, activalo (con MODO FRESCO en OFF).", None),
 +        ("EXPOSICION HDR:", "display.hdr_exposure",
 +         [(v, v) for v in ("0.5", "0.75", "1.0", "1.25", "1.5", "1.75", "2.0", "2.5", "3.0", "4.0")],
 +         "Brillo de la imagen con HDR: mas es mas claro.\\n1.0 es lo normal.", None),
@@ -1668,7 +1931,7 @@
  # Network Setup in a game (the pause menu's SETTINGS: port/linux/game/
  # menu_tags.c's pause_network_patch): its pages alone, without the rows that
  # would drop the game (internet play) or are for the main menu (the router,
-@@ -579,6 +859,8 @@
+@@ -579,6 +863,8 @@
  # the settings whose rows have the wider spinner (a device's name)
  WIDE_SETTINGS = {"audio.output_device", "audio.input_device", "streamer.slurs", "streamer.swearing",
                   "streamer.insults", "network.listings", "network.browser_maps", "network.browser_sort"}
@@ -1677,7 +1940,7 @@
  
  # Teamplay Options' rows of the port's (_teamplay_options_extras): the
  # gametype's FORCE TEAM SPAWNS, then the host's voice chat and vote kicks;
-@@ -928,6 +1210,23 @@
+@@ -928,6 +1214,23 @@
  
  
  
@@ -1701,7 +1964,7 @@
  def settings_files() -> dict:
      """the files of the port's screens, by their names in ce/"""
      files = {}
-@@ -935,6 +1234,7 @@
+@@ -935,6 +1238,7 @@
          files[f"{PE}/{folder}".replace("/", ".") + ".xml"] = (
              _mcc_downloads() if folder == "network_setup/mcc_downloads" else
              _controller_screen() if folder == "controller_remapping" else
@@ -13070,7 +13333,7 @@
  static short difficulty_shown(struct widget_instance *widget)
  {
  	for (; widget; widget = widget->parent)
-@@ -9268,11 +9346,18 @@
+@@ -9249,11 +9327,18 @@
  		}
  		else if (!strcmp(name, "difficulty item select"))
  		{
