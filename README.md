@@ -244,7 +244,7 @@ En **TRUCOS > GRAFICOS**, para que el juego se vea más moderno sin cambiar su e
 
 | Opción | Valores | Qué hace |
 |---|---|---|
-| **MODO FRESCO** | Sí / No | Viene en **Sí**: el juego liviano para que el teléfono no se caliente, y las opciones de abajo no cuentan (ver [Que vaya fluido y no se caliente](#que-vaya-fluido-y-no-se-caliente)). En **No** valen las de abajo |
+| **MODO FRESCO** | Sí / No | Viene en **Sí**: pone bajito VIDEO y las opciones de abajo para que el teléfono no se caliente (ver [Que vaya fluido y no se caliente](#que-vaya-fluido-y-no-se-caliente)). En **No** te devuelve lo que tenías |
 | **PRESET** | Personal, original, mejorados, máximos | Al elegir uno, cambia de una vez todas las opciones de abajo. **Mejorados** es lo recomendado; **máximos** puede bajar la fluidez; **original** deja el juego como en el Xbox. Personal no toca nada |
 | **BORDES SUAVES** | No, FXAA, MSAA 2X, MSAA 4X | Quita los bordes dentados. FXAA es liviano; MSAA es más nítido y gasta más |
 | **TEXTURAS NITIDAS** | No, 2X a 16X | Suelos y paredes nítidos de lejos |
@@ -279,14 +279,14 @@ En **TRUCOS > AJUSTES**:
 Si el juego se ve muy oscuro: **HDR ON**, y sube la **EXPOSICION** a 1.5 o 2.0.
 
 ### Que vaya fluido y no se caliente
-**MODO FRESCO** (TRUCOS > GRAFICOS, la primera opción) viene en **SÍ**. Pone todo lo de abajo de una vez, sin tocar tus ajustes:
+**MODO FRESCO** (TRUCOS > GRAFICOS, la primera opción) viene en **SÍ**. Al prenderlo cambia de verdad tus ajustes de VIDEO y GRAFICOS, y en esos menús se ve lo que puso:
 - la pantalla a **60 Hz** (antes la app pedía la más alta, 120 Hz en muchos teléfonos);
-- el juego a sus **30 cuadros** originales, con V-Sync;
+- el juego a sus **30 cuadros** originales (MOVIMIENTO SUAVE: NO), con V-Sync;
 - **la mitad de la resolución** como máximo (escala 50%; ORIGINAL, que ya es más baja, se queda);
 - **sin** HDR, bordes suaves, texturas nítidas, luz por píxel ni brillo de los escudos;
 - sombras en 128 y modelos como en el Xbox.
 
-En **NO** vuelve lo que tengas en GRAFICOS y en VIDEO, que no se borra.
+Guarda lo que tenías antes. En **NO** te lo devuelve y la pantalla vuelve a su frecuencia más alta en unos segundos. Si mientras está prendido cambias algo en VIDEO o GRAFICOS, ese cambio se respeta.
 
 Sin MODO FRESCO, en **AJUSTES > tu perfil > VIDEO** (o pausa > AJUSTES > VIDEO):
 
