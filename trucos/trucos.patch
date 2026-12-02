@@ -7,9 +7,9 @@
 +import android.os.Handler;
 +import android.os.Looper;
  import android.view.Display;
- import android.view.View;
- import android.view.ViewGroup;
-@@ -15,9 +17,13 @@
+ import android.view.InputDevice;
+ import android.view.KeyEvent;
+@@ -18,9 +20,13 @@
  import android.view.WindowManager;
  import android.widget.Toast;
  
@@ -23,7 +23,7 @@
  import java.io.OutputStream;
  import java.nio.charset.StandardCharsets;
  
-@@ -186,7 +192,7 @@
+@@ -189,7 +195,7 @@
                      ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
          }
          getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -32,7 +32,7 @@
          trackGestureInsets();
          acquireMulticastLock();
          // a new version looked for while the game starts
-@@ -302,17 +308,52 @@
+@@ -325,17 +331,52 @@
      @Override
      protected void onResume() {
          super.onResume();
@@ -85,7 +85,7 @@
      @Override
      public void onWindowFocusChanged(boolean hasFocus) {
          if (touchControls != null) {
-@@ -322,6 +363,8 @@
+@@ -345,6 +386,8 @@
                  touchControls.stopDeviceInput();
          }
          super.onWindowFocusChanged(hasFocus);
@@ -94,7 +94,7 @@
      }
  
      @Override
-@@ -402,22 +445,73 @@
+@@ -425,22 +468,73 @@
      /**
       * The game draws a frame at every display refresh, between its 30 Hz
       * ticks (port/linux/game/render_interpolation.c); Android otherwise
@@ -781,7 +781,7 @@
  	{ "display.vsync", _config_boolean, "true", "HALO_NO_VSYNC", _environment_set_is_false, _platform_all,
  		"Wait for the display between frames; false draws as fast as possible." },
  	{ "display.max_fps", _config_integer, "0", "HALO_MAX_FPS", _environment_value, _platform_all,
-@@ -582,6 +595,234 @@
+@@ -588,6 +601,234 @@
  		"profile starts at The Pillar of Autumn and opens each level as the one\n"
  		"before it is finished, as on the Xbox. Profiles already made keep their\n"
  		"progress; the console's profile_reset_campaign starts one over." },
@@ -1016,7 +1016,7 @@
  
  	{ "game.downloaded_maps", _config_string, "\"\"", "HALO_DOWNLOADED_MAPS", _environment_value, _platform_all,
  		"Maps played as downloaded ones, besides those map sharing downloaded:\n"
-@@ -2525,15 +2766,30 @@
+@@ -2548,15 +2789,30 @@
  }
  
  /* the file read, the first time a setting is asked for */
@@ -1047,7 +1047,7 @@
  }
  
  static const struct config_value *config_value(const char *name, enum config_type type)
-@@ -2588,6 +2844,172 @@
+@@ -2611,6 +2867,172 @@
  /* the longest string config_write takes */
  #define CONFIG_MAXIMUM_WRITTEN_STRING 4096
  
@@ -1220,7 +1220,7 @@
  /* sets a setting, for now and in config.toml, from its value as text
  ("true", "60", "1.5", "all"): its line there is changed (or added), the rest
  of the file kept as it is */
-@@ -2722,6 +3144,11 @@
+@@ -2745,6 +3167,11 @@
  	free(out.buffer);
  	free(text);
  	free(line_text);
@@ -1763,16 +1763,16 @@
 +#endif
 --- a/port/linux/game/menu_tags.c
 +++ b/port/linux/game/menu_tags.c
-@@ -410,6 +410,8 @@
- 	/* (a dedicated server's map vote: menu_functions.c) */
+@@ -416,6 +416,8 @@
  	"port map vote open", "port map vote choose",
  	"port controller clear", "port controller cancel",
+ 	"port team red", "port team blue",
 +	/* (trucos: ARMAS AL EMPEZAR's OK, the level started: menu_functions.c) */
 +	"trucos armas empezar",
  };
  
  /* the PC version's game data functions that the Xbox's have not, from
-@@ -2138,15 +2140,14 @@
+@@ -2304,15 +2306,14 @@
  #define PAUSE_NETWORK_SCREEN \
  	"main_menu/settings_select/player_setup/player_profile_edit/network_setup/in_game/in_game_network_settings_screen"
  
@@ -2093,7 +2093,7 @@
  
  # Teamplay Options' rows of the port's (_teamplay_options_extras): the
  # gametype's FORCE TEAM SPAWNS, then the host's voice chat and vote kicks;
-@@ -928,6 +1214,23 @@
+@@ -929,6 +1215,23 @@
  
  
  
@@ -2117,7 +2117,7 @@
  def settings_files() -> dict:
      """the files of the port's screens, by their names in ce/"""
      files = {}
-@@ -935,6 +1238,7 @@
+@@ -936,6 +1239,7 @@
          files[f"{PE}/{folder}".replace("/", ".") + ".xml"] = (
              _mcc_downloads() if folder == "network_setup/mcc_downloads" else
              _controller_screen() if folder == "controller_remapping" else
@@ -5605,7 +5605,7 @@
 +
 --- a/source/hs/hs_runtime.c
 +++ b/source/hs/hs_runtime.c
-@@ -3566,3 +3566,819 @@
+@@ -3614,3 +3614,819 @@
  
  	return FALSE;
  }
@@ -6435,7 +6435,7 @@
  #include "interface/hud_messaging.h"
  #include "interface/hud_unit.h"
  #include "interface/hud_weapon.h"
-@@ -1475,6 +1476,7 @@
+@@ -1476,6 +1477,7 @@
  	director_perspective perspective = director_get_perspective(render.local_player_index);
  
  	rasterizer_hud_begin();
@@ -6443,7 +6443,7 @@
  	if (player_index != NONE)
  	{
  		struct player_datum *player = player_get(player_index);
-@@ -1542,6 +1544,7 @@
+@@ -1543,6 +1545,7 @@
  		mcc_hud_view_end(); /* port: no frame choice leaks to another view */
  	}
  
@@ -6472,8 +6472,8 @@
  #endif
  
  /* the game's (port/linux/game/touch_game.c) */
-@@ -254,6 +266,9 @@
- 	device has a touchscreen and no controller) */
+@@ -253,6 +265,9 @@
+ 	/* input.touch_controls: "on" and "off" (neither for "auto") */
  	_touch_scene_on = 1 << 2,
  	_touch_scene_off = 1 << 3,
 +	/* port: the teleport button shows (TRUCOS, TELETRANSPORTE: on, and the
@@ -6482,7 +6482,7 @@
  };
  
  /* the touch controls' stick at port 0's last read, -1..1, y down */
-@@ -323,7 +338,17 @@
+@@ -322,7 +337,17 @@
  	on-screen keyboard is up, whose keys the fingers then tap) */
  	host_touch_scene(_touch_scene_known | touch_controls_setting() |
  		(menus || !touch_game_playing() || touch_game_cinematic_playing() || (network_chat_controller() == 0) ?
@@ -6501,7 +6501,7 @@
  	/* (the profile's mapping, for the buttons' names; only when it changes) */
  	touch_game_button_controls(bindings);
  	if (!bindings_known || memcmp(bindings, bindings_sent, sizeof(bindings)))
-@@ -419,3 +444,103 @@
+@@ -418,3 +443,103 @@
  	host_touch_rumble(left, right);
  }
  #endif
@@ -6756,7 +6756,7 @@
 +}
 --- a/port/android/host_imports.list
 +++ b/port/android/host_imports.list
-@@ -68,6 +68,10 @@
+@@ -70,6 +70,10 @@
  host_touch_scene
  host_touch_bindings
  host_touch_devices
@@ -6769,7 +6769,7 @@
  host_errno
 --- a/port/android/guest/runtime/guest_host.h
 +++ b/port/android/guest/runtime/guest_host.h
-@@ -153,6 +153,15 @@
+@@ -159,6 +159,15 @@
  /* the overlay's devices: 1, a touchscreen; 2, a game controller; 0 until it
  has looked */
  int host_touch_devices(void);
@@ -6807,7 +6807,7 @@
      private static final float TOOLBAR_RADIUS = 28;
      private static final float OPTIONS_RADIUS = TouchLayout.OPTIONS_RADIUS;
      /** the editor's items, this far apart */
-@@ -95,6 +108,8 @@
+@@ -97,6 +110,8 @@
      private static final int SCENE_MENUS = 2;
      private static final int SCENE_ON = 4;
      private static final int SCENE_OFF = 8;
@@ -6816,7 +6816,7 @@
  
      private static final String PREFERENCES = "touch-layout-v1";
      private static final String KEY_CONFIGURATION = "configuration";
-@@ -161,6 +176,10 @@
+@@ -163,6 +178,10 @@
      private static native int nativeScene();
      private static native int nativeBindings(int[] controls);
      private static native void nativeDevices(boolean touchscreen, boolean controller);
@@ -6827,7 +6827,7 @@
  
      private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
      private final SharedPreferences preferences;
-@@ -223,6 +242,14 @@
+@@ -227,6 +246,14 @@
      private final int[] bindings = DEFAULT_BINDINGS.clone();
      private final int[] bindingsRead = new int[bindings.length];
      private int bindingsSerial;
@@ -6842,7 +6842,7 @@
  
      /** reads what the game says every frame: when to show, the buttons' names, and the rumble */
      private final Runnable poll = new Runnable() {
-@@ -230,9 +257,14 @@
+@@ -234,9 +261,14 @@
          public void run() {
              if (!deviceInputActive)
                  return;
@@ -6857,7 +6857,7 @@
              updateRumble();
              postDelayed(this, POLL_MS);
          }
-@@ -358,6 +390,23 @@
+@@ -362,6 +394,23 @@
          return layout.optionsMoved() ? layout.optionsY() : toolbarY();
      }
  
@@ -6881,16 +6881,16 @@
      private float editorY() {
          return logicalHeight / 2;
      }
-@@ -539,6 +588,8 @@
+@@ -581,6 +630,8 @@
          if (!editing) {
-             if (inside(x, y, logicalWidth / 2, toolbarY(), toolbarRadius(TOOLBAR_RADIUS)))
+             if (!controllerActive && inside(x, y, logicalWidth / 2, toolbarY(), toolbarRadius(TOOLBAR_RADIUS)))
                  return TOOLBAR_TOGGLE;
 +            if (teleportShown() && inside(x, y, teleportX(), teleportY(), toolbarRadius(TOOLBAR_RADIUS)))
 +                return TOOLBAR_TELEPORT;
              return hidden ? NOTHING : hitControl(x, y);
          }
          // (the controls first: one dropped over Export, Import or Save can still be dragged away)
-@@ -552,7 +603,7 @@
+@@ -594,7 +645,7 @@
              return TOOLBAR_IMPORT;
          if (inside(x, y, middle + EDITOR_SPACING, editorY(), toolbarRadius(OPTIONS_RADIUS)))
              return TOOLBAR_SAVE;
@@ -6899,7 +6899,7 @@
      }
  
      /** the control under a point (logical units), or NOTHING */
-@@ -645,7 +696,7 @@
+@@ -703,7 +754,7 @@
              floatStick(x, y);
              target = stick;
          }
@@ -6908,7 +6908,7 @@
              toolbarFingers.put(id, new float[] {px, py, target});
          } else if (target != NOTHING) {
              owners.put(id, target);
-@@ -726,6 +777,8 @@
+@@ -784,6 +835,8 @@
              showOptions();
          else if (item == TOOLBAR_TOGGLE)
              setHidden(!hidden);
@@ -6917,7 +6917,7 @@
          performClick();
      }
  
-@@ -742,6 +795,7 @@
+@@ -800,6 +853,7 @@
              int target = hit(x, y);
              if (target == TOOLBAR_SAVE) {
                  if (saveLayout()) {
@@ -6925,7 +6925,7 @@
                      reset();
                      editing = false;
                      performClick();
-@@ -755,6 +809,12 @@
+@@ -813,6 +867,12 @@
                  dragControl = target;
                  dragOffsetX = x - optionsX();
                  dragOffsetY = y - optionsY();
@@ -6938,7 +6938,7 @@
              } else if (target >= 0) {
                  dragPointer = id;
                  dragControl = target;
-@@ -768,6 +828,8 @@
+@@ -826,6 +886,8 @@
                  float y = logical(event.getY(pointer)) - dragOffsetY;
                  if (dragControl == TOOLBAR_OPTIONS)
                      layout.moveOptions(x, y);
@@ -6947,7 +6947,7 @@
                  else
                      layout.move(dragControl, x, y);
              }
-@@ -778,6 +840,183 @@
+@@ -836,6 +898,183 @@
          }
      }
  
@@ -7131,7 +7131,7 @@
      // ---------- the buttons' names, from the player's profile
  
      private void readBindings() {
-@@ -862,6 +1101,9 @@
+@@ -920,6 +1159,9 @@
                      post(this::showGeneral);
                  } else if (which == 1) {
                      editing = true;
@@ -7141,7 +7141,7 @@
                      setHidden(false);
                  } else {
                      post(this::showSensitivity);
-@@ -1273,8 +1515,12 @@
+@@ -1331,8 +1573,12 @@
              paint.setTextSize(14);
              canvas.drawText("Drag the controls and Options, then push Save", middle,
                  editorY() + toolbarRadius(OPTIONS_RADIUS) + 24, paint);
@@ -7154,7 +7154,7 @@
          }
      }
  
-@@ -1296,6 +1542,8 @@
+@@ -1354,6 +1600,8 @@
              return;
          canvas.save();
          canvas.scale(scale, scale);
@@ -7297,7 +7297,7 @@
  #include "observer.h"
  #include "orbiting_camera.h"
  
-@@ -668,7 +669,11 @@
+@@ -669,7 +670,11 @@
  {
  	/* port: remember only local display choices, never a shared seat flag */
  	static boolean passenger_views[MAXIMUM_NUMBER_OF_LOCAL_PLAYERS];
@@ -7309,7 +7309,7 @@
  	director_perspective perspective;
  	short following;
  	long unit_index;
-@@ -679,10 +684,14 @@
+@@ -680,10 +685,14 @@
  	/* port: the local passenger view must not change the deterministic
  	camera used by player_aim_projectile. Reconsider a menu toggle even
  	when the seat's enter/exit state has not changed. */
@@ -7326,7 +7326,7 @@
  	{
  		if (following == TRUE)
  		{
-@@ -692,7 +701,7 @@
+@@ -693,7 +702,7 @@
  				director_set_camera(
  					local_player_index,
  					(director_camera_update_proc)following_camera_update,
@@ -7335,7 +7335,7 @@
  			}
  		}
  		else if (force || director->camera_proc == (director_camera_update_proc)following_camera_update)
-@@ -701,7 +710,7 @@
+@@ -702,7 +711,7 @@
  			director_set_camera(
  				local_player_index,
  				(director_camera_update_proc)first_person_camera_update,
@@ -7344,7 +7344,7 @@
  		}
  
  		director->seat_state = perspective;
-@@ -709,6 +718,7 @@
+@@ -710,6 +719,7 @@
  
  	/* port: a menu toggle can change the view without changing seats */
  	passenger_views[local_player_index] = passenger;
@@ -7352,7 +7352,7 @@
  	return;
  }
  
-@@ -965,8 +975,10 @@
+@@ -967,8 +977,10 @@
  		struct mouse_state const *mouse = input_get_mouse_state();
  
  		switch_camera = input_key_is_down(_key_backspace) == TRUE;
@@ -7445,7 +7445,7 @@
  #include "scenario/scenario.h"
  #include "structures/structure_bsp_definitions.h"
  
-@@ -1165,6 +1166,7 @@
+@@ -1214,6 +1215,7 @@
  	real focus_distance = PIN(observer->focus_distance, 0.f, REAL_MAX);
  	real_vector2d heading;
  	real water_depth;
@@ -7453,7 +7453,7 @@
  
  	match_assert(
  		"c:\\halo\\SOURCE\\camera\\observer.c",
-@@ -1194,9 +1196,13 @@
+@@ -1243,9 +1245,13 @@
  	heading.j = observer->forward.j;
  	normalize2d(&heading);
  
@@ -7467,7 +7467,7 @@
  
  	if (!TEST_FLAG(observer->last_command.flags, _observer_command_ignore_obstructions_bit) &&
  		focus_distance != 0.f)
-@@ -1270,6 +1276,8 @@
+@@ -1319,6 +1325,8 @@
  	observer->result.forward = observer->forward;
  	observer->result.up = observer->up;
  	observer->result.field_of_view = observer->field_of_view;
@@ -7497,8 +7497,8 @@
  			{
 --- a/port/linux/game/render_interpolation.c
 +++ b/port/linux/game/render_interpolation.c
-@@ -701,6 +701,9 @@
- /* ---------- camera */
+@@ -972,6 +972,9 @@
+ }
  
  static struct observer_result direct_cameras[MAXIMUM_LOCAL_PLAYERS];
 +/* port (trucos): third_person.c's, the view over the shoulder (TRUCOS, TERCERA PERSONA) */
@@ -7507,7 +7507,7 @@
  
  static struct observer_result const *render_interpolation_blended_camera(
  	short local_player_index,
-@@ -717,6 +720,13 @@
+@@ -988,6 +991,13 @@
  	short local_player_index,
  	struct observer_result const *observer)
  {
@@ -13218,7 +13218,7 @@
 +}
 --- a/source/cache/cache_files.c
 +++ b/source/cache/cache_files.c
-@@ -634,6 +634,14 @@
+@@ -635,6 +635,14 @@
  
  		menu_tags_unloaded();
  	}
@@ -13233,7 +13233,7 @@
  	cache_file_close();
  	/* port: an MCC map's tags and buffers are its own (mcc_cache.c) */
  	if (mcc_cache_tags_loaded())
-@@ -1423,6 +1431,15 @@
+@@ -1428,6 +1436,15 @@
  
  				powerup_render_bounds_tags_loaded();
  			}
@@ -13274,7 +13274,7 @@
  	if (mcc_cache_tags_loaded())
 --- a/source/cache/xbox_texture_cache.c
 +++ b/source/cache/xbox_texture_cache.c
-@@ -841,6 +841,16 @@
+@@ -845,6 +845,16 @@
  		cache_file_read(bitmap->tag_index, bitmap->pixels_offset, bitmap->pixels_size,
  			bitmap->base_address, &loaded, TRUE);
  }
@@ -13291,7 +13291,7 @@
  #endif
  
  static boolean texture_cache_start_loading_bitmap(
-@@ -1069,8 +1079,12 @@
+@@ -1073,8 +1083,12 @@
  		load || !block);
  #ifdef HALO_ANDROID
  	/* port: CE's frame working set is not bounded by the Xbox texture arena.
@@ -13379,7 +13379,7 @@
  void remove_quitting_players_from_game(
 --- a/port/linux/game/menu_functions.c
 +++ b/port/linux/game/menu_functions.c
-@@ -255,6 +255,7 @@
+@@ -264,6 +264,7 @@
  /* ---------- private code */
  
  static boolean campaign_profile(short controller, struct player_profile *profile);
@@ -13387,7 +13387,7 @@
  
  static boolean text_is_number(char const *text, double *number)
  {
-@@ -1578,9 +1579,65 @@
+@@ -1614,9 +1615,65 @@
  	return TRUE;
  }
  
@@ -13454,7 +13454,7 @@
  {
  	struct player_profile profile;
  	char const *map_name = main_get_map_name();
-@@ -1595,10 +1652,31 @@
+@@ -1631,10 +1688,31 @@
  	/* (a campaign level, or a Custom Edition campaign map) */
  	if (!custom_edition_maps_level_campaign(map_name))
  		map_name = main_get_solo_level_name(0);
@@ -13486,7 +13486,7 @@
  static short difficulty_shown(struct widget_instance *widget)
  {
  	for (; widget; widget = widget->parent)
-@@ -9249,11 +9327,18 @@
+@@ -9836,11 +9914,18 @@
  		}
  		else if (!strcmp(name, "difficulty item select"))
  		{
@@ -13508,7 +13508,7 @@
  		{
 --- a/source/game/players.c
 +++ b/source/game/players.c
-@@ -4715,6 +4715,9 @@
+@@ -4817,6 +4817,9 @@
  	struct scenario *scenario;
  	long weapon_index;
  	short grenade_index;
@@ -13518,7 +13518,7 @@
  
  	if (unit_index != NONE && starting_profile_index != NONE)
  	{
-@@ -4735,7 +4738,11 @@
+@@ -4837,7 +4840,11 @@
  				*(short *)unit->unit.grenade_counts = 0;
  			}
  
@@ -13531,7 +13531,7 @@
  			{
  				weapon_index = create_weapon(
  					&starting_profile->primary_weapon,
-@@ -4751,7 +4758,7 @@
+@@ -4853,7 +4860,7 @@
  				}
  			}
  
