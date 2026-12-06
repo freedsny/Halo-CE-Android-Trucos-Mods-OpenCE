@@ -781,7 +781,7 @@
  	{ "display.vsync", _config_boolean, "true", "HALO_NO_VSYNC", _environment_set_is_false, _platform_all,
  		"Wait for the display between frames; false draws as fast as possible." },
  	{ "display.max_fps", _config_integer, "0", "HALO_MAX_FPS", _environment_value, _platform_all,
-@@ -588,6 +601,234 @@
+@@ -677,6 +690,234 @@
  		"profile starts at The Pillar of Autumn and opens each level as the one\n"
  		"before it is finished, as on the Xbox. Profiles already made keep their\n"
  		"progress; the console's profile_reset_campaign starts one over." },
@@ -1016,7 +1016,7 @@
  
  	{ "game.downloaded_maps", _config_string, "\"\"", "HALO_DOWNLOADED_MAPS", _environment_value, _platform_all,
  		"Maps played as downloaded ones, besides those map sharing downloaded:\n"
-@@ -2548,15 +2789,30 @@
+@@ -2642,15 +2883,30 @@
  }
  
  /* the file read, the first time a setting is asked for */
@@ -1047,7 +1047,7 @@
  }
  
  static const struct config_value *config_value(const char *name, enum config_type type)
-@@ -2611,6 +2867,172 @@
+@@ -2705,6 +2961,172 @@
  /* the longest string config_write takes */
  #define CONFIG_MAXIMUM_WRITTEN_STRING 4096
  
@@ -1220,7 +1220,7 @@
  /* sets a setting, for now and in config.toml, from its value as text
  ("true", "60", "1.5", "all"): its line there is changed (or added), the rest
  of the file kept as it is */
-@@ -2745,6 +3167,11 @@
+@@ -2839,6 +3261,11 @@
  	free(out.buffer);
  	free(text);
  	free(line_text);
@@ -1763,7 +1763,7 @@
 +#endif
 --- a/port/linux/game/menu_tags.c
 +++ b/port/linux/game/menu_tags.c
-@@ -416,6 +416,8 @@
+@@ -420,6 +420,8 @@
  	"port map vote open", "port map vote choose",
  	"port controller clear", "port controller cancel",
  	"port team red", "port team blue",
@@ -1772,7 +1772,7 @@
  };
  
  /* the PC version's game data functions that the Xbox's have not, from
-@@ -2304,15 +2306,14 @@
+@@ -2317,15 +2319,14 @@
  #define PAUSE_NETWORK_SCREEN \
  	"main_menu/settings_select/player_setup/player_profile_edit/network_setup/in_game/in_game_network_settings_screen"
  
@@ -1793,7 +1793,7 @@
  /* the PC version's pause menu's row pitch (30 apart). The pause box's frames
 --- a/tools/port_settings.py
 +++ b/tools/port_settings.py
-@@ -560,6 +560,290 @@
+@@ -639,6 +639,290 @@
      ],
  }
  
@@ -2084,7 +2084,7 @@
  # Network Setup in a game (the pause menu's SETTINGS: port/linux/game/
  # menu_tags.c's pause_network_patch): its pages alone, without the rows that
  # would drop the game (internet play) or are for the main menu (the router,
-@@ -579,6 +863,8 @@
+@@ -658,6 +942,8 @@
  # the settings whose rows have the wider spinner (a device's name)
  WIDE_SETTINGS = {"audio.output_device", "audio.input_device", "streamer.slurs", "streamer.swearing",
                   "streamer.insults", "network.listings", "network.browser_maps", "network.browser_sort"}
@@ -2093,7 +2093,7 @@
  
  # Teamplay Options' rows of the port's (_teamplay_options_extras): the
  # gametype's FORCE TEAM SPAWNS, then the host's voice chat and vote kicks;
-@@ -929,6 +1215,23 @@
+@@ -1012,6 +1298,23 @@
  
  
  
@@ -2117,7 +2117,7 @@
  def settings_files() -> dict:
      """the files of the port's screens, by their names in ce/"""
      files = {}
-@@ -936,6 +1239,7 @@
+@@ -1019,6 +1322,7 @@
          files[f"{PE}/{folder}".replace("/", ".") + ".xml"] = (
              _mcc_downloads() if folder == "network_setup/mcc_downloads" else
              _controller_screen() if folder == "controller_remapping" else
@@ -2127,7 +2127,7 @@
      files[STEAM_WORKSHOP.replace("/", ".") + ".xml"] = _steam_workshop()
 --- a/source/interface/hud_draw.c
 +++ b/source/interface/hud_draw.c
-@@ -110,6 +110,9 @@
+@@ -111,6 +111,9 @@
  #include "cache_file_formats.h" /* port: port/linux/game/cache_file_formats.c */
  #include "custom_edition_cache.h"
  #include "view_fov.h" /* port: port/linux/game/view_fov.c */
@@ -2137,7 +2137,7 @@
  
  /* ---------- constants */
  
-@@ -391,6 +394,8 @@
+@@ -392,6 +395,8 @@
  	real_rectangle2d const *clip,
  	real_rectangle2d *bounds,
  	boolean is_interface_bitmap);
@@ -2146,7 +2146,7 @@
  static void hud_draw_bitmap_internal(
  	void *meter_parameters,
  	struct bitmap_data const *bitmap,
-@@ -981,6 +986,7 @@
+@@ -982,6 +987,7 @@
  		}
  	}
  
@@ -2154,7 +2154,7 @@
  	rasterizer_psuedo_dynamic_screen_quad_draw(&parameters, vertices);
  
  	match_assert_stack_frame("c:\\halo\\SOURCE\\interface\\hud_draw.c", 1372);
-@@ -1011,6 +1017,1266 @@
+@@ -1012,6 +1018,1266 @@
  	return real_argb_color_to_pixel32(&color);
  }
  
@@ -3421,7 +3421,7 @@
  void hud_calculate_point(
  	short local_player_index,
  	struct hud_absolute_placement_definition const *absolute_placement,
-@@ -1084,6 +2350,12 @@
+@@ -1085,6 +2351,12 @@
  			placement->offset.y * scale;
  	}
  
@@ -3434,7 +3434,7 @@
  	if (bitmap_data)
  	{
  		switch (corner)
-@@ -1607,6 +2879,8 @@
+@@ -1608,6 +2880,8 @@
  	hud_draw_last_left = SHORT_MAX;
  	for (vertex_index = 0; vertex_index < 4; vertex_index++)
  		hud_draw_last_left = (short)MIN(hud_draw_last_left, vertices[vertex_index].position.x);
@@ -3445,7 +3445,7 @@
  	{
 --- a/source/interface/hud_draw.h
 +++ b/source/interface/hud_draw.h
-@@ -71,6 +71,70 @@
+@@ -73,6 +73,70 @@
  pixel32 real_alpha_intensity_to_pixel32(
  	real alpha,
  	real intensity);
@@ -3518,7 +3518,7 @@
  	struct hud_absolute_placement_definition const *absolute_placement,
 --- a/source/interface/hud_unit.c
 +++ b/source/interface/hud_unit.c
-@@ -815,6 +815,7 @@
+@@ -819,6 +819,7 @@
  
  	unit_hud_shield_meter_mapper_tick();
  	unit_hud_outline_mapper_tick();
@@ -3526,7 +3526,7 @@
  
  	if (player->local_player_index == render.local_player_index &&
  		player->unit_index != NONE)
-@@ -913,7 +914,14 @@
+@@ -917,7 +918,14 @@
  				struct unit_hud_interface_definition *hud_definition =
  					unit_hud_interface_definition_get(unit_hud_indices[unit_count]);
  
@@ -3542,7 +3542,7 @@
  				{
  					short draw_flags = 0;
  
-@@ -933,7 +941,8 @@
+@@ -937,7 +945,8 @@
  						NONE);
  				}
  
@@ -3552,7 +3552,7 @@
  					!TEST_FLAG(
  						unit_hud_globals->script_flags,
  						_hud_panel_shield_dont_show_bit))
-@@ -1053,7 +1062,20 @@
+@@ -1057,7 +1066,20 @@
  					}
  				}
  
@@ -3574,7 +3574,7 @@
  					unit_hud_globals->script_flags,
  					_hud_panel_health_dont_show_bit))
  				{
-@@ -1144,6 +1166,7 @@
+@@ -1148,6 +1170,7 @@
  					hud_state->last_body_vitality = hud_unit->object.body_vitality;
  				}
  
@@ -3582,7 +3582,7 @@
  				if (unit_count == 0 &&
  					!TEST_FLAG(
  						unit_hud_globals->script_flags,
-@@ -1178,7 +1201,9 @@
+@@ -1182,7 +1205,9 @@
  						hud_state->last_motion_sensor_flash_time = NONE;
  					}
  
@@ -3593,7 +3593,7 @@
  					{
  						/* port: none, unless it is drawn (its bitmap can be missing) */
  						hud_draw_last_left = NONE;
-@@ -1191,7 +1216,8 @@
+@@ -1195,7 +1220,8 @@
  						/* port: where it is (the text chat goes above it) */
  						motion_sensor_left = hud_draw_last_left;
  					}
@@ -3603,7 +3603,7 @@
  					{
  						hud_draw_static_element(
  							local_player_index,
-@@ -1209,10 +1235,28 @@
+@@ -1213,10 +1239,28 @@
  						local_player_count() > 1,
  						0.0f,
  						&corner);
@@ -3636,7 +3636,7 @@
  					/* port: the text chat goes above it: the top of its circle, as
  					far above the blips' centre as the picture's left edge is left
  					of it (the picture is taller than the circle) */
-@@ -1223,6 +1267,7 @@
+@@ -1227,6 +1271,7 @@
  					}
  				}
  
@@ -3646,7 +3646,7 @@
  					word overlay_type_flags = game_engine_has_teams() != FALSE;
 --- a/source/interface/hud_weapon.c
 +++ b/source/interface/hud_weapon.c
-@@ -991,6 +991,9 @@
+@@ -993,6 +993,9 @@
  	long stack_buffer[STACK_BUFFER_LENGTH];
  	boolean firing_active = FALSE;
  
@@ -3656,7 +3656,7 @@
  	/* port: project the passenger's shot once for all pieces of its reticle */
  	if (!passenger_camera_reticle_begin(player->local_player_index, weapon_index))
  		return;
-@@ -1415,6 +1418,10 @@
+@@ -1423,6 +1426,10 @@
  	short map_type_flags;
  	short element_index;
  
@@ -3667,7 +3667,7 @@
  	csmemset(
  		stack_buffer,
  		0x62,
-@@ -2158,9 +2165,11 @@
+@@ -2168,9 +2175,11 @@
  			&weapon_state);
  	}
  
@@ -3681,7 +3681,7 @@
  		get_hud_state(player->local_player_index)->last_weapon_index = weapon_index;
 --- a/source/interface/hud_nav_points.c
 +++ b/source/interface/hud_nav_points.c
-@@ -102,6 +102,7 @@
+@@ -103,6 +103,7 @@
  #include "cseries/cseries.h"
  #include "cseries/errors.h"
  #include "game_state.h"
@@ -3689,7 +3689,7 @@
  #include "game/game_engine.h"
  #include "game/players.h"
  #include "networking/network_connection.h"
-@@ -118,6 +119,14 @@
+@@ -119,6 +120,14 @@
  #include "interface/hud_definitions.h"
  #include "bitmaps/bitmap_color_conversion.h"
  #include "interface/hud_draw.h"
@@ -3704,7 +3704,7 @@
  #include "objects/object_types.h"
  #include "render/render.h"
  #include "render/render_cameras_internal.h"
-@@ -126,6 +135,15 @@
+@@ -127,6 +136,15 @@
  #include "units/units.h"
  #include "network_coop.h" /* port: port/linux/game/network_coop.c */
  #include "mcc_campaign.h" /* port: port/linux/game/mcc_campaign.c */
@@ -3720,7 +3720,7 @@
  
  /* ---------- constants */
  
-@@ -677,6 +695,17 @@
+@@ -678,6 +696,17 @@
  	return render_type;
  }
  
@@ -3738,7 +3738,7 @@
  void custom_render_nav_point(
  	short local_player_index,
  	real_point3d const *position_pointer,
-@@ -703,6 +732,10 @@
+@@ -704,6 +733,10 @@
  		unit_get_camera_position(local_player_get_player_index(local_player_index) == NONE ? NONE : player_get(local_player_get_player_index(local_player_index))->unit_index, &cam_pos);
  		distance = distance3d(&cam_pos, position_pointer);
  	}
@@ -3749,7 +3749,7 @@
  
  	if (distance > 15.f)
  	{
-@@ -766,7 +799,7 @@
+@@ -770,7 +803,7 @@
  			corner.x = (short)screen_position.x;
  			corner.y = (short)screen_position.y;
  			alpha = PIN(255 * fast_ftol_C(arrow->opacity), 0, 255);
@@ -3758,10 +3758,10 @@
  			rgb_temp.red *= PIN(1.f - arrow->fade, 0.f, 1.f);
  			rgb_temp.green *= PIN(1.f - arrow->fade, 0.f, 1.f);
  			rgb_temp.blue *= PIN(1.f - arrow->fade, 0.f, 1.f);
-@@ -797,6 +830,41 @@
- 				hud_draw_numbers(local_player_index, &placement, &numbers,
+@@ -802,6 +835,41 @@
  					fast_ftol_C(distance), fast_ftol(fmod(fabs((real)(fractional_value * distance)), fractional_value)),
- 					0, 0, 0.f);
+ 					/* port: as Halo PC draws it on a Custom Edition map (hud_draw_numbers) */
+ 					FLAG(_hud_draw_halo_pc_waypoint_bit), 0, 0.f);
 +
 +				/* port: the guide arrow's lines, centered under it */
 +				if (hud_port_nav_label && hud_port_nav_label[0])
@@ -3800,7 +3800,7 @@
  			}
  		}
  	}
-@@ -810,6 +878,1572 @@
+@@ -815,6 +883,1572 @@
  	return;
  }
  
@@ -5373,7 +5373,7 @@
  void hud_render_nav_points(
  	short local_player_index)
  {
-@@ -905,6 +2539,8 @@
+@@ -910,6 +2544,8 @@
  				nav_point->nav_index,
  				nav_point->screen_type);
  		}
@@ -5382,7 +5382,7 @@
  	}
  
  	game_engine_render_nav_points(local_player_index);
-@@ -1023,3 +2659,236 @@
+@@ -1028,3 +2664,236 @@
  
  	return;
  }
@@ -6443,15 +6443,15 @@
 +}
 --- a/source/interface/hud.c
 +++ b/source/interface/hud.c
-@@ -88,6 +88,7 @@
- #include "interface/hud.h"
+@@ -89,6 +89,7 @@
  #include "mcc_hud_draw.h" /* port: port/linux/game/mcc_hud_draw.c */
+ #include "custom_edition_hud_scale.h" /* port: port/linux/game/custom_edition_hud_scale.c */
  #include "interface/hud_definitions.h"
 +#include "interface/hud_draw.h"
  #include "interface/hud_messaging.h"
  #include "interface/hud_unit.h"
  #include "interface/hud_weapon.h"
-@@ -1476,6 +1477,7 @@
+@@ -1486,6 +1487,7 @@
  	director_perspective perspective = director_get_perspective(render.local_player_index);
  
  	rasterizer_hud_begin();
@@ -6459,7 +6459,7 @@
  	if (player_index != NONE)
  	{
  		struct player_datum *player = player_get(player_index);
-@@ -1543,6 +1545,7 @@
+@@ -1553,6 +1555,7 @@
  		mcc_hud_view_end(); /* port: no frame choice leaks to another view */
  	}
  
@@ -7181,7 +7181,7 @@
                  drawStick(canvas);
 --- a/source/objects/object_lights.c
 +++ b/source/objects/object_lights.c
-@@ -2737,3 +2737,121 @@
+@@ -2917,3 +2917,121 @@
  
  	return;
  }
@@ -7513,7 +7513,7 @@
  			{
 --- a/port/linux/game/render_interpolation.c
 +++ b/port/linux/game/render_interpolation.c
-@@ -972,6 +972,9 @@
+@@ -974,6 +974,9 @@
  }
  
  static struct observer_result direct_cameras[MAXIMUM_LOCAL_PLAYERS];
@@ -7523,7 +7523,7 @@
  
  static struct observer_result const *render_interpolation_blended_camera(
  	short local_player_index,
-@@ -988,6 +991,13 @@
+@@ -990,6 +993,13 @@
  	short local_player_index,
  	struct observer_result const *observer)
  {
@@ -13234,7 +13234,7 @@
 +}
 --- a/source/cache/cache_files.c
 +++ b/source/cache/cache_files.c
-@@ -635,6 +635,14 @@
+@@ -643,6 +643,14 @@
  
  		menu_tags_unloaded();
  	}
@@ -13249,7 +13249,7 @@
  	cache_file_close();
  	/* port: an MCC map's tags and buffers are its own (mcc_cache.c) */
  	if (mcc_cache_tags_loaded())
-@@ -1428,6 +1436,15 @@
+@@ -1454,6 +1462,15 @@
  
  				powerup_render_bounds_tags_loaded();
  			}
@@ -13290,7 +13290,7 @@
  	if (mcc_cache_tags_loaded())
 --- a/source/cache/xbox_texture_cache.c
 +++ b/source/cache/xbox_texture_cache.c
-@@ -845,6 +845,16 @@
+@@ -854,6 +854,16 @@
  		cache_file_read(bitmap->tag_index, bitmap->pixels_offset, bitmap->pixels_size,
  			bitmap->base_address, &loaded, TRUE);
  }
@@ -13307,8 +13307,8 @@
  #endif
  
  static boolean texture_cache_start_loading_bitmap(
-@@ -1073,8 +1083,12 @@
- 		load || !block);
+@@ -1084,8 +1094,12 @@
+ 	if (material_prepare_bitmap(bitmap, &hardware_format)) return hardware_format;
  #ifdef HALO_ANDROID
  	/* port: CE's frame working set is not bounded by the Xbox texture arena.
 -	 * Keep dynamic textures and both other map families on their own paths. */
@@ -13324,7 +13324,7 @@
  		if (texture_cache_bitmap_valid(bitmap))
 --- a/source/main/main.c
 +++ b/source/main/main.c
-@@ -3733,6 +3733,13 @@
+@@ -3731,6 +3731,13 @@
  			map_share_update();
  			/* port: network games' text chat (port/linux/game/network_chat.c) */
  			network_chat_update();
@@ -13356,7 +13356,7 @@
  }
 --- a/source/game/game.c
 +++ b/source/game/game.c
-@@ -745,6 +745,25 @@
+@@ -751,6 +751,25 @@
  	return globals->map_load_in_progress;
  }
  
@@ -13395,7 +13395,7 @@
  void remove_quitting_players_from_game(
 --- a/port/linux/game/menu_functions.c
 +++ b/port/linux/game/menu_functions.c
-@@ -264,6 +264,7 @@
+@@ -266,6 +266,7 @@
  /* ---------- private code */
  
  static boolean campaign_profile(short controller, struct player_profile *profile);
@@ -13403,7 +13403,7 @@
  
  static boolean text_is_number(char const *text, double *number)
  {
-@@ -1614,9 +1615,65 @@
+@@ -1642,9 +1643,65 @@
  	return TRUE;
  }
  
@@ -13470,7 +13470,7 @@
  {
  	struct player_profile profile;
  	char const *map_name = main_get_map_name();
-@@ -1631,10 +1688,31 @@
+@@ -1659,10 +1716,31 @@
  	/* (a campaign level, or a Custom Edition campaign map) */
  	if (!custom_edition_maps_level_campaign(map_name))
  		map_name = main_get_solo_level_name(0);
@@ -13502,7 +13502,7 @@
  static short difficulty_shown(struct widget_instance *widget)
  {
  	for (; widget; widget = widget->parent)
-@@ -9836,11 +9914,18 @@
+@@ -9889,11 +9967,18 @@
  		}
  		else if (!strcmp(name, "difficulty item select"))
  		{
@@ -13698,7 +13698,7 @@
 +};
 --- a/source/saved games/game_state.c	
 +++ b/source/saved games/game_state.c	
-@@ -158,6 +158,18 @@
+@@ -159,6 +159,18 @@
  
  void dummy(
  	void);
@@ -13717,7 +13717,7 @@
  static boolean game_state_header_valid(
  	struct game_state_header *header,
  	boolean halt_on_error);
-@@ -336,7 +348,7 @@
+@@ -338,7 +350,7 @@
  
  	game_state_globals.header->player_count = player_spawn_count;
  	game_state_globals.header->difficulty = game_difficulty_level_get();
@@ -13726,7 +13726,7 @@
  	game_state_globals.header->allocation_size_checksum = game_state_globals.allocation_size_checksum;
  
  	return;
-@@ -533,7 +545,7 @@
+@@ -535,7 +547,7 @@
  				csprintf(temporary, "expected #%d players but got #%d", player_spawn_count, header->player_count));
  		}
  	}
@@ -13735,7 +13735,7 @@
  	{
  		if (halt_on_error)
  		{
-@@ -555,7 +567,7 @@
+@@ -557,7 +569,7 @@
  			header->map_name, tag_get_name(global_scenario_index),
  			(unsigned long)header->allocation_size_checksum, (unsigned long)game_state_globals.allocation_size_checksum,
  			header->player_count, player_spawn_count,
@@ -13746,7 +13746,7 @@
  	return valid;
 --- a/port/linux/src/d3d8_gl.c
 +++ b/port/linux/src/d3d8_gl.c
-@@ -2358,6 +2358,57 @@
+@@ -3173,6 +3173,57 @@
  	}
  }
  
@@ -13804,7 +13804,7 @@
  /* display.hdr's settings, if they have changed: the back buffer's entries
  are made again in the format it takes (what they held is lost, and a frame
  clears them before it draws) */
-@@ -2365,6 +2416,7 @@
+@@ -3180,6 +3231,7 @@
  {
  	const char *curve;
  	double exposure;
@@ -13812,7 +13812,7 @@
  	BOOL wanted, supported = TRUE, active;
  	struct render_target_entry *entry;
  	int value;
-@@ -2389,6 +2441,9 @@
+@@ -3204,6 +3256,9 @@
  		hdr.tone_mapping.peak = 1.0f;
  		hdr.tone_mapping.paper = 0.0f;
  	}
@@ -13822,7 +13822,7 @@
  	hdr.read = TRUE;
  	hdr.read_at = config_changes();
  	curve = config_string("display.hdr_tone_mapping");
-@@ -2400,6 +2455,16 @@
+@@ -3215,6 +3270,16 @@
  	{
  	}
  	exposure = !(exposure >= 0.25) ? 0.25 : exposure > 4.0 ? 4.0 : exposure;
@@ -13839,7 +13839,7 @@
  #ifdef HALO_GLES
  	supported = xgpu_capabilities.color_buffer_half_float;
  #endif
-@@ -2409,8 +2474,9 @@
+@@ -3224,8 +3289,9 @@
  		(active && (value != hdr.tone_mapping.curve || (float)exposure != hdr.tone_mapping.exposure)))
  	{
  		if (active)
@@ -13853,7 +13853,7 @@
  		else if (wanted)
 --- a/port/linux/src/xgpu.h
 +++ b/port/linux/src/xgpu.h
-@@ -327,6 +327,12 @@
+@@ -366,6 +366,12 @@
  	float peak;
  	/* with an HDR display, paper white in GT7's units (100 nits); 0 for SDR */
  	float paper;
@@ -13868,16 +13868,16 @@
  /* the tone mapping and presentation programs made now; FALSE if they
 --- a/port/linux/src/xgpu_post.c
 +++ b/port/linux/src/xgpu_post.c
-@@ -85,6 +85,8 @@
+@@ -87,6 +87,8 @@
  	GLint metrics[NUMBER_OF_POST_PROGRAMS];
  	GLint bounds;
  	GLint tone, rectangle, scale;
 +	/* port (trucos): GRAFICOS' grades in the tone mapping */
 +	GLint grade;
  	GLint fill_color, fill_ring;
- 	/* each set's programs or textures could not be made */
- 	BOOL failed[NUMBER_OF_POST_SETS];
-@@ -241,6 +243,9 @@
+ 	/* the shadow blur's direction and scale (xgpu_post_shadow_blur) */
+ 	GLint shadow_blur;
+@@ -251,6 +253,9 @@
  	"/* the curve (xgpu.h), the exposure, the peak, and with an HDR display\n"
  	"GT7's unit (100 nits) in paper whites */\n"
  	"uniform vec4 tone;\n"
@@ -13887,7 +13887,7 @@
  	"out vec4 result;\n"
  	"\n"
  	"const float GAMMA = 2.2;\n"
-@@ -326,9 +331,28 @@
+@@ -336,9 +341,28 @@
  
  	"void main()\n"
  	"{\n"
@@ -13917,7 +13917,7 @@
  	"\tif (tone.x < 0.5)\n"
  	"\t{\n"
  	"\t\tfloat knee = KNEE * peak;\n"
-@@ -369,7 +393,10 @@
+@@ -379,7 +403,10 @@
  	"\t\t\tdot(mapped, vec3(-0.124550, 1.132900, -0.008349)), dot(mapped, vec3(-0.018151, -0.100579, 1.118730))),\n"
  	"\t\t\tvec3(0.0));\n"
  	"\t}\n"
@@ -13929,7 +13929,7 @@
  	"}\n";
  
  /* the back buffer into the window: the window's rows are from the bottom */
-@@ -535,7 +562,10 @@
+@@ -584,7 +611,10 @@
  	if (which == _post_program_fxaa)
  		post.bounds = glGetUniformLocation(program, "bounds");
  	else if (which == _post_program_tone_map)
@@ -13940,7 +13940,7 @@
  	else if (which == _post_program_present)
  	{
  		post.rectangle = glGetUniformLocation(program, "rectangle");
-@@ -805,6 +835,7 @@
+@@ -858,6 +888,7 @@
  	const GLint corners[4], const struct xgpu_tone_mapping *tone_mapping)
  {
  	float tone[4];
@@ -13948,7 +13948,7 @@
  
  	if (!xgpu_post_prepare_hdr())
  		return FALSE;
-@@ -824,6 +855,12 @@
+@@ -877,6 +908,12 @@
  	texture_bind(0, source_texture);
  	glUseProgram(post.programs[_post_program_tone_map]);
  	glUniform4fv(post.tone, 1, tone);
