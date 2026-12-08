@@ -9,7 +9,7 @@
  import android.view.Display;
  import android.view.InputDevice;
  import android.view.KeyEvent;
-@@ -18,9 +20,13 @@
+@@ -19,9 +21,13 @@
  import android.view.WindowManager;
  import android.widget.Toast;
  
@@ -23,16 +23,16 @@
  import java.io.OutputStream;
  import java.nio.charset.StandardCharsets;
  
-@@ -189,7 +195,7 @@
+@@ -190,7 +196,7 @@
                      ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
          }
          getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 -        preferHighestRefreshRate();
 +        preferRefreshRate();
+         hideSystemBars();
          trackGestureInsets();
          acquireMulticastLock();
-         // a new version looked for while the game starts
-@@ -325,17 +331,52 @@
+@@ -327,17 +333,52 @@
      @Override
      protected void onResume() {
          super.onResume();
@@ -85,16 +85,16 @@
      @Override
      public void onWindowFocusChanged(boolean hasFocus) {
          if (touchControls != null) {
-@@ -345,6 +386,8 @@
-                 touchControls.stopDeviceInput();
-         }
+@@ -349,6 +390,8 @@
+         if (hasFocus)
+             hideSystemBars();
          super.onWindowFocusChanged(hasFocus);
 +        if (hasFocus)
 +            preferRefreshRate();
      }
  
      @Override
-@@ -425,22 +468,73 @@
+@@ -461,22 +504,73 @@
      /**
       * The game draws a frame at every display refresh, between its 30 Hz
       * ticks (port/linux/game/render_interpolation.c); Android otherwise
@@ -781,7 +781,7 @@
  	{ "display.vsync", _config_boolean, "true", "HALO_NO_VSYNC", _environment_set_is_false, _platform_all,
  		"Wait for the display between frames; false draws as fast as possible." },
  	{ "display.max_fps", _config_integer, "0", "HALO_MAX_FPS", _environment_value, _platform_all,
-@@ -677,6 +690,234 @@
+@@ -682,6 +695,234 @@
  		"profile starts at The Pillar of Autumn and opens each level as the one\n"
  		"before it is finished, as on the Xbox. Profiles already made keep their\n"
  		"progress; the console's profile_reset_campaign starts one over." },
@@ -1016,7 +1016,7 @@
  
  	{ "game.downloaded_maps", _config_string, "\"\"", "HALO_DOWNLOADED_MAPS", _environment_value, _platform_all,
  		"Maps played as downloaded ones, besides those map sharing downloaded:\n"
-@@ -2642,15 +2883,30 @@
+@@ -2652,15 +2893,30 @@
  }
  
  /* the file read, the first time a setting is asked for */
@@ -1047,7 +1047,7 @@
  }
  
  static const struct config_value *config_value(const char *name, enum config_type type)
-@@ -2705,6 +2961,172 @@
+@@ -2715,6 +2971,172 @@
  /* the longest string config_write takes */
  #define CONFIG_MAXIMUM_WRITTEN_STRING 4096
  
@@ -1220,7 +1220,7 @@
  /* sets a setting, for now and in config.toml, from its value as text
  ("true", "60", "1.5", "all"): its line there is changed (or added), the rest
  of the file kept as it is */
-@@ -2839,6 +3261,11 @@
+@@ -2849,6 +3271,11 @@
  	free(out.buffer);
  	free(text);
  	free(line_text);
@@ -1793,7 +1793,7 @@
  /* the PC version's pause menu's row pitch (30 apart). The pause box's frames
 --- a/tools/port_settings.py
 +++ b/tools/port_settings.py
-@@ -639,6 +639,290 @@
+@@ -641,6 +641,290 @@
      ],
  }
  
@@ -2084,7 +2084,7 @@
  # Network Setup in a game (the pause menu's SETTINGS: port/linux/game/
  # menu_tags.c's pause_network_patch): its pages alone, without the rows that
  # would drop the game (internet play) or are for the main menu (the router,
-@@ -658,6 +942,8 @@
+@@ -660,6 +944,8 @@
  # the settings whose rows have the wider spinner (a device's name)
  WIDE_SETTINGS = {"audio.output_device", "audio.input_device", "streamer.slurs", "streamer.swearing",
                   "streamer.insults", "network.listings", "network.browser_maps", "network.browser_sort"}
@@ -2093,7 +2093,7 @@
  
  # Teamplay Options' rows of the port's (_teamplay_options_extras): the
  # gametype's FORCE TEAM SPAWNS, then the host's voice chat and vote kicks;
-@@ -1012,6 +1298,23 @@
+@@ -1014,6 +1300,23 @@
  
  
  
@@ -2117,7 +2117,7 @@
  def settings_files() -> dict:
      """the files of the port's screens, by their names in ce/"""
      files = {}
-@@ -1019,6 +1322,7 @@
+@@ -1021,6 +1324,7 @@
          files[f"{PE}/{folder}".replace("/", ".") + ".xml"] = (
              _mcc_downloads() if folder == "network_setup/mcc_downloads" else
              _controller_screen() if folder == "controller_remapping" else
@@ -13324,10 +13324,10 @@
  		if (texture_cache_bitmap_valid(bitmap))
 --- a/source/main/main.c
 +++ b/source/main/main.c
-@@ -3731,6 +3731,13 @@
- 			map_share_update();
- 			/* port: network games' text chat (port/linux/game/network_chat.c) */
+@@ -3735,6 +3735,13 @@
  			network_chat_update();
+ 			/* port: what Discord shows is played (port/linux/game/discord_presence.c) */
+ 			discord_presence_update(main_globals.main_menu_scenario_loaded);
 +			/* port (trucos): the tag packs wanted, written at the main menu
 +			(TRAER ARMAS: port/linux/game/tag_pack.c, from Halo Content Evolved) */
 +			{
@@ -13502,7 +13502,7 @@
  static short difficulty_shown(struct widget_instance *widget)
  {
  	for (; widget; widget = widget->parent)
-@@ -9889,11 +9967,18 @@
+@@ -9919,11 +9997,18 @@
  		}
  		else if (!strcmp(name, "difficulty item select"))
  		{
